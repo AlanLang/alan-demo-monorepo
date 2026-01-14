@@ -1,5 +1,5 @@
 {
-  "name": "demo-monorepo",
+  "name": "alan-demo-monorepo",
   "private": true,
   "version": "0.1.0",
   "packageManager": "pnpm@8.15.1",
