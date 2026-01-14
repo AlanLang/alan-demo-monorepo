@@ -13,7 +13,9 @@
   },
   "files": ["dist"],
   "scripts": {
-    "build": "tsc -b tsconfig.json",
+    "build": "pnpm run build:types && pnpm run build:esm",
+    "build:types": "tsc -b tsconfig.json",
+    "build:esm": "tsup --config tsup.config.ts",
     "clean": "rimraf dist"
   },
   "dependencies": {
