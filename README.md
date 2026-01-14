@@ -4,8 +4,8 @@ A minimal pnpm + TypeScript workspace that produces npm-ready libraries.
 
 ## Packages
 
-- `@demo/a` – exposes a `demo` helper that reuses package **b** and now ships an additional bundled ESM build located at `dist/esm/demo.js`.
-- `@demo/b` – exposes the low-level helpers that package **a** depends on (a small `add` function for demonstration purposes).
+- `alan-demo-monorepo` – exposes a `demo` helper that reuses package **b** and now ships an additional bundled ESM build located at `dist/esm/demo.js`.
+- `@demo/b` – exposes the low-level helpers that package **a** depends on (a small `add` function for demonstration purposes). This package stays in the workspace only; it is bundled into `alan-demo-monorepo` at publish time so consumers do not need to install it separately.
 
 Each package emits ready-to-publish `dist` artifacts (`.d.ts` files included). `@demo/a` consumes `@demo/b` through the workspace so you can see how cross-package imports work before publishing.
 
@@ -21,10 +21,19 @@ pnpm clean          # remove build output from each package
 To build only the bundled ESM output for `@demo/a`, run:
 
 ```bash
-pnpm --filter @demo/a run build:esm
+pnpm --filter alan-demo-monorepo run build:esm
 ```
 
-To publish a package, run the usual `pnpm publish --filter @demo/a` (or `@demo/b`) after building. Because the package manifests include `"files": ["dist"]`, only compiled output (including the bundled ESM directory) is shipped.
+To publish a package, run the usual `pnpm publish --filter alan-demo-monorepo` (or `@demo/b`) after building. Because the package manifests include `"files": ["dist"]` and `alan-demo-monorepo` lists `@demo/b` under `bundledDependencies`, only compiled output (plus the bundled helper package) is shipped, so no additional npm publishes are required.
+
+## Publishing to npm
+
+1. Make sure you are signed in: `pnpm npm login`.
+2. Bump the version in `packages/a/package.json` (e.g., with `pnpm version patch --filter alan-demo-monorepo`).
+3. Run the prepublish check (this happens automatically via `prepublishOnly`, but you can trigger it manually): `pnpm --filter alan-demo-monorepo run build`.
+4. Publish to npm: `pnpm --filter alan-demo-monorepo publish --access public`.
+
+Because the package has `"publishConfig": { "access": "public" }`, scoped publishes default to the correct visibility. Use `--dry-run` first if you want to inspect what would be uploaded without hitting the registry.
 
 ## Workspace Layout
 

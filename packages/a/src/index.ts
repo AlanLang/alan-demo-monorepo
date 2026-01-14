@@ -1,5 +1,8 @@
 import { Options, add } from '@demo/b';
 
-export function demo(options: Options, c: number){
+/**
+ * Demo helper that proxies to `@demo/b`'s `add` implementation.
+ */
+export function demo(options: Options, c: number): number {
   return add(options, c);
 }
